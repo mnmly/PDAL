@@ -71,11 +71,29 @@ macro(PDAL_ADD_LIBRARY _name)
         CXX_STANDARD 17
     )
 
-    install(TARGETS ${_name}
-        EXPORT PDALTargets
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    # Configure framework properties for macOS
+    if (APPLE AND ${PDAL_LIB_TYPE} STREQUAL "SHARED")
+        set_target_properties(${_name} PROPERTIES
+            FRAMEWORK TRUE
+            FRAMEWORK_VERSION A
+            MACOSX_FRAMEWORK_IDENTIFIER io.pdal.${_name}
+            VERSION ${PDAL_BUILD_VERSION}
+            SOVERSION ${PDAL_API_VERSION}
+        )
+
+        # Install framework only
+        install(TARGETS ${_name}
+            EXPORT PDALTargets
+            FRAMEWORK DESTINATION ${CMAKE_INSTALL_PREFIX}/Library/Frameworks)
+    else()
+        # Install library and headers separately for non-framework builds
+        install(TARGETS ${_name}
+            EXPORT PDALTargets
+            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+    endif()
 endmacro(PDAL_ADD_LIBRARY)
 
 ###############################################################################
@@ -169,7 +187,8 @@ macro(PDAL_ADD_PLUGIN _name _type _shortname)
     install(TARGETS ${${_name}}
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        FRAMEWORK DESTINATION ${CMAKE_INSTALL_PREFIX}/Library/Frameworks)
     if (APPLE)
         set_target_properties(${${_name}} PROPERTIES
             INSTALL_NAME_DIR "@rpath")
