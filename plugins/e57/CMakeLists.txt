@@ -41,6 +41,9 @@ PDAL_ADD_PLUGIN(e57plugin_writer writer e57
         libE57Format/include
 )
 
+# Apply framework-specific bundling configuration for E57 dependencies
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/framework_bundle.cmake)
+
 if (WITH_TESTS)
     PDAL_ADD_TEST(pdal_io_e57_read_test
         FILES
