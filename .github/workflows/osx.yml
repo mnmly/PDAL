@@ -4,6 +4,7 @@ on:
     push:
         paths-ignore:
             - 'doc/**'
+        branches-ignore: ["dependabot/**"]
     pull_request:
         paths-ignore:
             - 'doc/**'
@@ -31,7 +32,7 @@ jobs:
         shell: bash -l {0}
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - uses: mamba-org/setup-micromamba@v2
       with:
         init-shell: bash
