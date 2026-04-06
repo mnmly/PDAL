@@ -5,7 +5,7 @@
 
 cmake_minimum_required(VERSION 3.13)
 
-project(PDAL VERSION 2.9.3 LANGUAGES CXX C)
+project(PDAL VERSION 2.10.1 LANGUAGES CXX C)
 string(TOLOWER ${PROJECT_NAME} PROJECT_NAME_LOWER)
 
 set(ROOT_DIR "${PROJECT_SOURCE_DIR}")
@@ -315,9 +315,12 @@ if(WIN32)
     )
 endif(WIN32)
 
+set(PDALCPP_LIB_OUTPUT_NAME "pdalcpp" CACHE STRING "Name of the PDALCPP library")
+
 set_target_properties(${PDAL_LIB_NAME} PROPERTIES
     VERSION ${PDAL_BUILD_VERSION}
     SOVERSION ${PDAL_API_VERSION}
+    OUTPUT_NAME ${PDALCPP_LIB_OUTPUT_NAME}
     CLEAN_DIRECT_OUTPUT 1)
 
 # shut off -Wpedantic selectively
@@ -343,66 +346,58 @@ if (NOT PDAL_HAVE_LZMA)
     set(LZMA_EXCLUDES PATTERN pdal/compression/Lzma* EXCLUDE)
 endif()
 
-# Apply framework-specific configuration
-include(${PDAL_CMAKE_DIR}/framework.cmake)
+install(DIRECTORY ${PDAL_INCLUDE_DIR}/pdal/
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal"
+    FILES_MATCHING PATTERN "*.hpp"
+    PERMISSIONS
+        GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
+        GROUP_READ WORLD_READ OWNER_READ
+        OWNER_WRITE
+#    PATTERN "pdal/private" EXCLUDE
+#    PATTERN "pdal/io/private" EXCLUDE
+#    PATTERN "pdal/pdal/private" EXCLUDE
+#    PATTERN "pdal/util/private" EXCLUDE
+#    PATTERN "pdal/filters/private" EXCLUDE
+#    ${ZSTD_EXCLUDES}
+#    ${ZLIB_EXCLUDES}
+#    ${LZMA_EXCLUDES}
+)
 
-# Install headers
-if (NOT (APPLE AND PDAL_LIB_TYPE STREQUAL "SHARED"))
-    # For non-framework builds, install headers separately
-    install(DIRECTORY ${PDAL_INCLUDE_DIR}/pdal/
-        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal"
-        FILES_MATCHING PATTERN "*.hpp"
-        PERMISSIONS
-            GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
-            GROUP_READ WORLD_READ OWNER_READ
-            OWNER_WRITE
-    #    PATTERN "pdal/private" EXCLUDE
-    #    PATTERN "pdal/io/private" EXCLUDE
-    #    PATTERN "pdal/pdal/private" EXCLUDE
-    #    PATTERN "pdal/util/private" EXCLUDE
-    #    PATTERN "pdal/filters/private" EXCLUDE
-    #    ${ZSTD_EXCLUDES}
-    #    ${ZLIB_EXCLUDES}
-    #    ${LZMA_EXCLUDES}
-    )
+install(DIRECTORY ${PDAL_KERNELS_DIR}/
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal/kernels"
+    FILES_MATCHING PATTERN "*.hpp"
+    PERMISSIONS
+        GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
+        GROUP_READ WORLD_READ OWNER_READ
+        OWNER_WRITE
+#    PATTERN "private" EXCLUDE
+)
+install(DIRECTORY ${PDAL_IO_DIR}/
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal/io"
+    FILES_MATCHING PATTERN "*.hpp"
+    PERMISSIONS
+        GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
+        GROUP_READ WORLD_READ OWNER_READ
+        OWNER_WRITE
+#    PATTERN "private" EXCLUDE
+)
+install(DIRECTORY ${PDAL_FILTERS_DIR}/
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal/filters"
+    FILES_MATCHING PATTERN "*.hpp"
+    PERMISSIONS
+        GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
+        GROUP_READ WORLD_READ OWNER_READ
+        OWNER_WRITE
+#    PATTERN "private" EXCLUDE
+)
 
-    install(DIRECTORY ${PDAL_KERNELS_DIR}/
-        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal/kernels"
-        FILES_MATCHING PATTERN "*.hpp"
-        PERMISSIONS
-            GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
-            GROUP_READ WORLD_READ OWNER_READ
-            OWNER_WRITE
-    #    PATTERN "private" EXCLUDE
-    )
-    install(DIRECTORY ${PDAL_IO_DIR}/
-        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal/io"
-        FILES_MATCHING PATTERN "*.hpp"
-        PERMISSIONS
-            GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
-            GROUP_READ WORLD_READ OWNER_READ
-            OWNER_WRITE
-    #    PATTERN "private" EXCLUDE
-    )
-    install(DIRECTORY ${PDAL_FILTERS_DIR}/
-        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal/filters"
-        FILES_MATCHING PATTERN "*.hpp"
-        PERMISSIONS
-            GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
-            GROUP_READ WORLD_READ OWNER_READ
-            OWNER_WRITE
-    #    PATTERN "private" EXCLUDE
-    )
-
-    install(FILES ${DIMENSION_OUTFILE} ${pdal_features_hpp}
-      DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal"
-        PERMISSIONS
-            GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
-            GROUP_READ WORLD_READ OWNER_READ
-            OWNER_WRITE
-    )
-endif()
-
+install(FILES ${DIMENSION_OUTFILE} ${pdal_features_hpp}
+  DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/pdal"
+    PERMISSIONS
+        GROUP_EXECUTE WORLD_EXECUTE OWNER_EXECUTE
+        GROUP_READ WORLD_READ OWNER_READ
+        OWNER_WRITE
+)
 install(FILES ${PDAL_CMAKE_DIR}/pluginmacros.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/PDAL
     PERMISSIONS

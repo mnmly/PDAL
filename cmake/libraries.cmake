@@ -9,11 +9,11 @@ endif()
 # Must be changed if there is an ABI change.  This builds the SONAME
 # that's embedded in the library itself.
 #
-set(PDAL_SOLIB_MAJOR 19)
+set(PDAL_SOLIB_MAJOR 20)
 #
 # Change if there's a new release with no ABI change
 #
-set(PDAL_SOLIB_MINOR 3)
+set(PDAL_SOLIB_MINOR 1)
 #
 # Build number.  Increment for builds within minor versions.  Probably
 # always 0 for PDAL

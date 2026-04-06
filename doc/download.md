@@ -11,9 +11,8 @@
 ## Past Releases
 
 
-- **2025-09-01** [PDAL-2.9.1-src.tar.bz2]
-- **2025-08-25** [PDAL-2.9.1-src.tar.bz2]
-- **2025-06-19** [PDAL-2.9.0-src.tar.bz2]
+- **2026-02-13** [PDAL-2.10.0-src.tar.bz2]
+- **2025-11-26** [PDAL-2.9.3-src.tar.bz2]
 - **2025-02-03** [PDAL-2.8.4-src.tar.bz2]
 - **2024-03-27** [PDAL-2.7.1-src.tar.bz2]
 - **2024-02-05** [PDAL-2.6.3-src.tar.bz2]
@@ -135,8 +134,22 @@ Because the PDAL package (and it's dependencies) live in the [Conda Forge]
 channel, the command to install both the PDAL application and the Python
 extension is
 
+#### Install Everything and GDAL too
+
 ```
-conda install -c conda-forge python-pdal libpdal
+conda install -c conda-forge python-pdal gdal
+```
+
+#### Just the ``pdal`` Command Line
+
+```
+conda install -c conda-forge pdal
+```
+
+#### Install the base library and dynamic extensions
+
+```
+conda install -c conda-forge libpdal
 ```
 
 It is strongly recommended that you make use of Conda's environment management
@@ -168,6 +181,6 @@ environment). Instructions can be found on the Conda website.
 [pdal-2.8.0-src.tar.bz2]: https://github.com/PDAL/PDAL/releases/download/2.8.0/PDAL-2.8.0-src.tar.bz2
 [pdal-2.8.4-src.tar.bz2]: https://github.com/PDAL/PDAL/releases/download/2.8.4/PDAL-2.8.4-src.tar.bz2
 [pdal-2.9.0-src.tar.bz2]: https://github.com/PDAL/PDAL/releases/download/2.9.0/PDAL-2.9.0-src.tar.bz2
-[pdal-2.9.1-src.tar.bz2]: https://github.com/PDAL/PDAL/releases/download/2.9.1/PDAL-2.9.1-src.tar.bz2
-[pdal-2.9.2-src.tar.bz2]: https://github.com/PDAL/PDAL/releases/download/2.9.2/PDAL-2.9.2-src.tar.bz2
+[pdal-2.9.3-src.tar.bz2]: https://github.com/PDAL/PDAL/releases/download/2.9.3/PDAL-2.9.3-src.tar.bz2
+[pdal-2.10.0-src.tar.bz2]: https://github.com/PDAL/PDAL/releases/download/2.10.0/PDAL-2.10.0-src.tar.bz2
 

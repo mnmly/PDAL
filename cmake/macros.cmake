@@ -71,29 +71,11 @@ macro(PDAL_ADD_LIBRARY _name)
         CXX_STANDARD 17
     )
 
-    # Configure framework properties for macOS
-    if (APPLE AND ${PDAL_LIB_TYPE} STREQUAL "SHARED")
-        set_target_properties(${_name} PROPERTIES
-            FRAMEWORK TRUE
-            FRAMEWORK_VERSION A
-            MACOSX_FRAMEWORK_IDENTIFIER io.pdal.${_name}
-            VERSION ${PDAL_BUILD_VERSION}
-            SOVERSION ${PDAL_API_VERSION}
-        )
-
-        # Install framework only
-        install(TARGETS ${_name}
-            EXPORT PDALTargets
-            FRAMEWORK DESTINATION ${CMAKE_INSTALL_PREFIX}/Library/Frameworks)
-    else()
-        # Install library and headers separately for non-framework builds
-        install(TARGETS ${_name}
-            EXPORT PDALTargets
-            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-            PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-    endif()
+    install(TARGETS ${_name}
+        EXPORT PDALTargets
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 endmacro(PDAL_ADD_LIBRARY)
 
 ###############################################################################
@@ -177,6 +159,13 @@ macro(PDAL_ADD_PLUGIN _name _type _shortname)
             ${PDAL_ADD_PLUGIN_LINK_WITH}
             ${WINSOCK_LIBRARY}
     )
+    foreach(_include IN LISTS PDAL_ADD_PLUGIN_INCLUDES)
+        if(TARGET ${_include})
+            target_include_directories(${${_name}} PRIVATE $<TARGET_PROPERTY:${_include},INTERFACE_INCLUDE_DIRECTORIES>)
+        else()
+            target_include_directories(${${_name}} PRIVATE "${include}")
+        endif()
+    endforeach()
 
     set_property(TARGET ${${_name}} PROPERTY FOLDER "Plugins/${_type}")
     set_target_properties(${${_name}} PROPERTIES
@@ -185,14 +174,9 @@ macro(PDAL_ADD_PLUGIN _name _type _shortname)
         CLEAN_DIRECT_OUTPUT 1)
 
     install(TARGETS ${${_name}}
-        RUNTIME DESTINATION ${PDAL_PLUGIN_INSTALL_PATH}
-        LIBRARY DESTINATION ${PDAL_PLUGIN_INSTALL_PATH}
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        FRAMEWORK DESTINATION ${CMAKE_INSTALL_PREFIX}/Library/Frameworks)
-    if (APPLE)
-        set_target_properties(${${_name}} PROPERTIES
-            INSTALL_NAME_DIR "@rpath")
-    endif()
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 endmacro(PDAL_ADD_PLUGIN)
 
 ###############################################################################
@@ -239,6 +223,14 @@ macro(PDAL_ADD_TEST _name)
             ${PDAL_ADD_TEST_LINK_WITH}
             ${WINSOCK_LIBRARY}
     )
+    foreach(_include IN LISTS PDAL_ADD_TEST_INCLUDES)
+        if(TARGET ${_include})
+            target_include_directories(${_name} PRIVATE $<TARGET_PROPERTY:${_include},INTERFACE_INCLUDE_DIRECTORIES>)
+        else()
+            target_include_directories(${_name} PRIVATE "${include}")
+        endif()
+    endforeach()
+
     add_test(NAME ${_name}
         COMMAND
             "${PROJECT_BINARY_DIR}/bin/${_name}"
